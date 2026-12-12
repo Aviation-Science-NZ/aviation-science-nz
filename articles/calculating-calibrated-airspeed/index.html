@@ -136,6 +136,12 @@
         margin: 28px 0;
       }
 
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
       figcaption {
         margin-top: 10px;
         color: var(--muted);
@@ -263,8 +269,10 @@
       </div>
 
       <figure>
-        <img src="/articles/assests/calibrate-airspeed-swift-result.png"
-          alt="Swift result of the calibrated airspeed calculation">
+        <img
+          src="../../assests/anderson-calibrate-airspeed-example.png"
+          alt="Calibrated airspeed equation and 157 metres per second worked example"
+        >
         <figcaption>
           Figure 1. Calculation of calibrated airspeed for subsonic compressible flow.
           Reproduced from Introduction to Flight (8th ed., p. 200), by J. D. Anderson, Jr.,
@@ -312,6 +320,16 @@ struct Engine {
         return velocityCalibrated
     }
 }</code></pre>
+
+      <figure>
+        <img
+          src="../../assests/calibrate-airspeed-swift-result.png"
+          alt="Swift app preview showing the calculated result of 157.167524 metres per second"
+        >
+        <figcaption>
+          Figure 2. Swift implementation and application preview.
+        </figcaption>
+      </figure>
 
       <div class="callout">
         The result is consistent with Anderson’s 157 m/s.
