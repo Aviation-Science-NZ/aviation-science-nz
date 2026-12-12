@@ -2,4 +2,5 @@
 
 ## Posts
 
-- [How to implement the Calibrated Airspeed equation in Swift and some AI considerations when doing so.](https://www.linkedin.com/feed/update/urn:li:activity:7537409479613722624)
+- [Calculating Calibrated Airspeed in Swift](https://aviation-science-nz.github.io/aviation-science-nz/)
+- [Original LinkedIn article](https://www.linkedin.com/pulse/calculating-calibrated-airspeed-swift-aviation-science-nz-deole/)

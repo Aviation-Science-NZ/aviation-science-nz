@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculating Calibrated Airspeed in Swift | Aviation Science NZ</title>
+    <meta
+      name="description"
+      content="A worked Swift implementation of the calibrated airspeed equation for subsonic compressible flow."
+    >
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172033;
+        --muted: #5d6678;
+        --line: #dde2ea;
+        --paper: #ffffff;
+        --accent: #176b87;
+        --accent-soft: #edf6f8;
+        --code: #101827;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f5f7fa;
+        font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.7;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      .topbar {
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.96);
+      }
+
+      .topbar-inner,
+      article {
+        width: min(760px, calc(100% - 40px));
+        margin-inline: auto;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        min-height: 64px;
+      }
+
+      .brand {
+        color: var(--ink);
+        font-weight: 750;
+        text-decoration: none;
+        letter-spacing: -0.02em;
+      }
+
+      .hero {
+        width: min(980px, calc(100% - 40px));
+        margin: 32px auto 0;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #dce8ed;
+      }
+
+      .hero img {
+        display: block;
+        width: 100%;
+        max-height: 480px;
+        object-fit: cover;
+      }
+
+      article {
+        margin-top: 36px;
+        margin-bottom: 72px;
+        padding: 44px 48px 52px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--paper);
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2.25rem, 7vw, 4.25rem);
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+      }
+
+      .dek {
+        margin: 24px 0;
+        color: var(--muted);
+        font-size: 1.2rem;
+      }
+
+      .byline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px 0 36px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      .byline strong {
+        color: var(--ink);
+      }
+
+      h2 {
+        margin-top: 42px;
+        font-size: 1.55rem;
+        line-height: 1.25;
+      }
+
+      p {
+        margin: 0 0 20px;
+      }
+
+      .formula {
+        margin: 28px 0;
+        padding: 22px 24px;
+        border-left: 4px solid var(--accent);
+        border-radius: 0 10px 10px 0;
+        background: var(--accent-soft);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.08rem;
+        overflow-wrap: anywhere;
+      }
+
+      figure {
+        margin: 28px 0;
+      }
+
+      figcaption {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      pre {
+        margin: 28px 0;
+        padding: 24px;
+        overflow-x: auto;
+        border-radius: 12px;
+        background: var(--code);
+        color: #edf2f7;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+
+      code {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      .callout {
+        margin: 28px 0;
+        padding: 20px 22px;
+        border: 1px solid #b9d9e3;
+        border-radius: 10px;
+        background: var(--accent-soft);
+      }
+
+      .reference {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .original-link {
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-inner,
+        article {
+          width: min(100% - 28px, 760px);
+        }
+
+        .hero {
+          width: 100%;
+          margin-top: 0;
+          border-radius: 0;
+        }
+
+        article {
+          margin-top: 16px;
+          padding: 28px 22px 36px;
+          border-right: 0;
+          border-left: 0;
+          border-radius: 0;
+        }
+
+        .dek {
+          font-size: 1.05rem;
+        }
+
+        pre {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./">Aviation Science NZ</a>
+      </div>
+    </header>
+
+    <div class="hero">
+      <img
+        src="https://media.licdn.com/dms/image/v2/D4E12AQE0XljJ-pQN7Q/article-cover_image-shrink_720_1280/B4EaJpBdhQIkAQ-/0/1797058320688?e=2147483647&amp;v=beta&amp;t=kUDpyKR4JiGL_-d5i1YUTeYQLfBttSRQ4lqQOM0jqcQ"
+        alt=""
+      >
+    </div>
+
+    <article>
+      <h1>Calculating Calibrated Airspeed in Swift</h1>
+      <p class="dek">
+        A worked implementation of a subsonic compressible-flow airspeed equation,
+        with particular attention to unit consistency and safety-critical validation.
+      </p>
+      <div class="byline">
+        <span>By <strong>Aviation Science NZ</strong></span>
+        <span aria-hidden="true">·</span>
+        <time datetime="2026-12-12">12 December 2026</time>
+      </div>
+
+      <p>
+        The equation for determining calibrated airspeed can be algebraically rearranged
+        to determine total pressure when local static pressure is known, which is useful
+        when calculating true airspeed in subsonic compressible flows.
+      </p>
+
+      <p>
+        Given the safety-critical nature of aviation, errors in the programmatic evaluation
+        of aerodynamic equations can have significant operational consequences. Particular
+        care must therefore be taken to ensure mathematical correctness, numerical precision
+        and consistency in units of measurement.
+      </p>
+
+      <p>
+        The following equation, presented by Anderson (2016, p. 200) in
+        <em>Introduction to Flight</em>, provides a mathematical foundation for calculating
+        calibrated airspeed. This article explores how the equation can be translated into
+        Swift for applications such as an Electronic Flight Bag (EFB).
+      </p>
+
+      <div class="formula" role="math" aria-label="Calibrated airspeed equation">
+        V<sub>C</sub> = sqrt(
+        [2a<sub>0</sub><sup>2</sup> / (&gamma; &minus; 1)]
+        &times;
+        [((p<sub>t</sub> &minus; p) / p<sub>0</sub> + 1)<sup>(&gamma;&minus;1)/&gamma;</sup>
+        &minus; 1]
+        )
+      </div>
+
+      <figure>
+        <figcaption>
+          Figure 1. Calculation of calibrated airspeed for subsonic compressible flow.
+          Reproduced from Anderson, <em>Introduction to Flight</em>, 8th ed., p. 200.
+        </figcaption>
+      </figure>
+
+      <p>
+        The implementation involves decomposing the equation into smaller, independently
+        evaluable mathematical expressions while preserving the correct order of operations
+        (BEDMAS).
+      </p>
+
+      <pre><code>import Foundation
+
+struct Engine {
+
+    static func calculateCalibratedAirspeed() -> Double {
+
+        let gamma: Double = 1.4
+        let gammaMinusOne: Double = gamma - 1
+
+        // MARK: Right side
+        let totalPressure: Double = 4.24 * pow(10, 4)
+        let staticPressure: Double = 2.65 * pow(10, 4)
+        let seaLevelPressure: Double = 1.01 * pow(10, 5)
+
+        let pressureRatioNumerator: Double = totalPressure - staticPressure
+        let pressureRatio: Double = pressureRatioNumerator / seaLevelPressure
+        let pressureFactor: Double = pressureRatio + 1
+
+        let gammaExponent: Double = gammaMinusOne / gamma
+        let pressurePower: Double = pow(pressureFactor, gammaExponent)
+        let rightSideFactor: Double = pressurePower - 1
+        // END Right side
+
+        // MARK: Left side
+        let speedOfSoundPower: Double = pow(340.3, 2)
+        let leftSideNumerator: Double = 2 * speedOfSoundPower
+        let leftSideBase: Double = leftSideNumerator / gammaMinusOne
+        // END Left side
+
+        let velocityCalibrated: Double = sqrt(leftSideBase * rightSideFactor)
+
+        return velocityCalibrated
+    }
+}</code></pre>
+
+      <div class="callout">
+        <strong>Worked result:</strong> the implementation produces 157 m/s, consistent
+        with Anderson’s example.
+      </div>
+
+      <p>
+        While a single worked example can give some confidence in the implementation, it
+        should not be assumed ready for operational use until it has undergone rigorous
+        verification and validation. Deterministic checks such as unit testing are essential
+        for this safety-critical calculation.
+      </p>
+
+      <p>
+        Artificial intelligence can assist in generating test cases, reviewing mathematical
+        reasoning and identifying potential implementation errors. However, given the
+        potential for non-deterministic AI-generated responses, appropriate caution must be
+        exercised. Its use should be complementary to established software verification
+        practices rather than a replacement.
+      </p>
+
+      <h2>Reference list</h2>
+      <p class="reference">
+        Anderson, J. D., Jr. (2016). <em>Introduction to flight</em> (8th ed.).
+        McGraw-Hill Education.
+      </p>
+
+      <p class="original-link">
+        <a href="https://www.linkedin.com/pulse/calculating-calibrated-airspeed-swift-aviation-science-nz-deole/">View the original article on LinkedIn</a>
+      </p>
+    </article>
+  </body>
+</html>
